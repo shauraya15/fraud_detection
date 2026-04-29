@@ -1,0 +1,172 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FraudShield | Fraud Demo Console</title>
+  <meta name="description" content="A clean fraud detection demo with guided workflow, live progress, and real-case prediction buttons." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <span>FraudShield</span>
+      </div>
+      <nav class="nav" aria-label="Primary">
+        <a href="#workflow">Workflow</a>
+        <a href="#overview">Overview</a>
+        <a href="#predictor">Predictor</a>
+        <a href="#models">Models</a>
+        <a href="#roc">ROC</a>
+      </nav>
+      <div class="status-chip idle" id="header-status">
+        <span class="status-light"></span>
+        <span class="status-label">Idle</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-bg"></div>
+      <div class="container hero-content">
+        <p class="hero-kicker">Fraud Demo Console</p>
+        <h1>Clean Demo Flow For Fraud Scoring</h1>
+        <p class="hero-sub">A guided workflow with automatic progress indicators and one-click real-case prediction buttons.</p>
+        <div class="hero-actions">
+          <button id="btn-train" class="btn btn-primary" onclick="startTraining()">Start Training</button>
+          <a class="btn btn-secondary" href="#predictor">Jump To Predictor</a>
+        </div>
+        <div class="training-panel" id="training-progress-wrap" style="display:none;">
+          <div class="training-head">
+            <span id="progress-label">Initializing...</span>
+            <span id="progress-pct">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="workflow">
+      <div class="container">
+        <div class="section-head">
+          <h2>Demo Flow</h2>
+          <p>Automatic process indicators keep the demo organized from start to finish.</p>
+        </div>
+        <div class="steps" id="workflow-steps">
+          <article class="step" data-step="dataset"><span>1</span><h3>Dataset</h3><p>Dataset profile loaded</p></article>
+          <article class="step" data-step="training"><span>2</span><h3>Training</h3><p>Models training in progress</p></article>
+          <article class="step" data-step="ready"><span>3</span><h3>Ready</h3><p>System ready for prediction</p></article>
+          <article class="step" data-step="sample"><span>4</span><h3>Case Selected</h3><p>Real transaction row loaded</p></article>
+          <article class="step" data-step="prediction"><span>5</span><h3>Predicted</h3><p>Result and confidence shown</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="overview">
+      <div class="container">
+        <div class="section-head">
+          <h2>Demo Overview</h2>
+          <p>Live summary from the active fraud dataset</p>
+        </div>
+        <div class="stats-grid">
+          <article class="stat"><p>Total Rows</p><h3 id="val-rows">-</h3></article>
+          <article class="stat"><p>Total Features</p><h3 id="val-features">-</h3></article>
+          <article class="stat"><p>Fraud Rows</p><h3 id="val-fraud">-</h3></article>
+          <article class="stat"><p>Fraud Rate</p><h3 id="val-fraud-pct">-</h3></article>
+        </div>
+        <div class="card chart-card">
+          <div class="card-head"><h3>Class Distribution</h3></div>
+          <div class="chart-wrap"><canvas id="chart-class-dist" aria-label="Class distribution"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="predictor">
+      <div class="container">
+        <div class="section-head">
+          <h2>Real Case Predictor</h2>
+          <p>No manual form. Choose a real case type and predict instantly.</p>
+        </div>
+        <div class="predict-layout">
+          <div class="card">
+            <div id="predictor-not-ready" class="empty-state">
+              <h3>Training Required</h3>
+              <p>Train models to enable real-case prediction.</p>
+            </div>
+            <div id="predictor-form-inner" style="display:none;">
+              <div class="sample-buttons">
+                <button id="btn-random" class="btn btn-primary" onclick="pickSample('random')">Random Case</button>
+                <button id="btn-review" class="btn btn-secondary" onclick="pickSample('review')">Review Case</button>
+                <button id="btn-standard" class="btn btn-secondary" onclick="pickSample('standard')">Standard Case</button>
+              </div>
+              <p class="muted" id="sample-status"></p>
+              <div class="sample-summary" id="sample-preview" style="display:none;">
+                <article><p>Amount</p><h4 id="sample-amount">-</h4></article>
+                <article><p>Hour</p><h4 id="sample-hour">-</h4></article>
+                <article><p>Day</p><h4 id="sample-day">-</h4></article>
+                <article><p>Card Type</p><h4 id="sample-card">-</h4></article>
+                <article><p>Actual Label</p><h4 id="sample-actual">-</h4></article>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="predictor-result-card" style="display:none;">
+            <div class="result-hero" id="result-ensemble">
+              <h3 id="result-verdict">-</h3>
+              <p id="result-prob">-</p>
+              <small id="result-votes"></small>
+            </div>
+            <div class="model-grid" id="model-results-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="models">
+      <div class="container">
+        <div class="section-head">
+          <h2>Model Performance</h2>
+          <p>Live metrics from the active trained models.</p>
+        </div>
+        <div id="models-placeholder" class="empty-state">
+          <h3>No Metrics Yet</h3>
+          <p>Start training to generate live model performance cards.</p>
+        </div>
+        <div id="models-grid" class="models-grid" style="display:none;"></div>
+      </div>
+    </section>
+
+    <section class="section" id="roc">
+      <div class="container">
+        <div class="section-head">
+          <h2>ROC Curves</h2>
+          <p>Comparative ROC visualization across all models.</p>
+        </div>
+        <div id="roc-placeholder" class="empty-state">
+          <h3>No ROC Data Yet</h3>
+          <p>Train models first to render ROC curves.</p>
+        </div>
+        <div id="roc-chart-card" class="card" style="display:none;">
+          <div class="chart-wrap-lg"><canvas id="chart-roc" aria-label="ROC curve chart"></canvas></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>FraudShield Demo Console</p>
+      <p>Clean demo experience powered by Flask and machine learning models</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
