@@ -126,12 +126,6 @@ git lfs install
 git lfs pull
 ```
 
-## How To Explain In Demo / Viva
-
-Use this short explanation:
-
-"This is an end-to-end fraud detection demo. The frontend is a dashboard that communicates with a Flask backend API. When we click Start Training, backend training starts in a background thread, and frontend polls status to show live progress. After training, model metrics and ROC curves are loaded automatically. The three prediction buttons pick real transaction rows from the dataset: Random, fraud-focused Review, and legitimate-focused Standard. The system returns both ensemble prediction and per-model outputs, so we can compare model behavior and confidence in real time."
-
 ## Troubleshooting
 
 - If UI shows offline/training required:
@@ -141,7 +135,3 @@ Use this short explanation:
   - This is expected with large datasets and multiple models
 - If `POST /api/train` returns conflict:
   - Training is already in progress
-
-## License
-
-For academic/demo use.
