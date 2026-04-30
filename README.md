@@ -33,7 +33,7 @@ This project is a full fraud detection demo with:
 ## Models Used
 
 - Logistic Regression
-- KNN
+- KNN(K-Nearest Neighbors)
 - Random Forest
 - XGBoost (or HistGradientBoosting fallback if XGBoost unavailable)
 
