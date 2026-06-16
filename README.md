@@ -28,7 +28,7 @@ This project is a full fraud detection demo with:
   - Random Case
   - Review Case (fraud-focused sample)
   - Standard Case (legitimate-focused sample)
-- Ensemble verdict + per-model prediction breakdown
+- Ensemble verdict + per-model prediction breakdown.
 
 ## Models Used
 
@@ -134,4 +134,4 @@ git lfs pull
 - If training is slow:
   - This is expected with large datasets and multiple models
 - If `POST /api/train` returns conflict:
-  - Training is already in progress
+  - Training is already in progress.
